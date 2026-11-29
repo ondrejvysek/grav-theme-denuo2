@@ -32,9 +32,9 @@
         {% if image and not (image.extension|lower ends with 'gif') %}
             {% set srcset = [] %}
             {% for w in widths %}
-                {% set srcset = srcset|merge([image.cropZoom(w, (w * 9 / 16)|round).format('webp').url ~ ' ' ~ w ~ 'w']) %}
+                {% set srcset = srcset|merge([image.cropZoom(w, (w * 9 / 16)|round).format('webp').quality(75).url ~ ' ' ~ w ~ 'w']) %}
             {% endfor %}
-            <img class="d2-thumb" src="{{ image.cropZoom(base, (base * 9 / 16)|round).format('webp').url }}"
+            <img class="d2-thumb" src="{{ image.cropZoom(base, (base * 9 / 16)|round).format('webp').quality(75).url }}"
                  srcset="{{ srcset|join(', ') }}" sizes="{{ sizes }}"
                  width="{{ base }}" height="{{ (base * 9 / 16)|round }}" alt=""
                  {% if eager|default(false) %}loading="eager"{% if featured %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %} decoding="async">

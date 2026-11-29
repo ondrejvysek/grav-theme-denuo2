@@ -54,6 +54,17 @@
             {% endif %}
             {# Site hook: a site adds its own head tags, styles and scripts here (see the README). #}
             {% include 'partials/site-head.html.twig' %}
+            {# Plugin stylesheets block rendering, so they load only on pages that use them. #}
+            {% if not page.header.form and not page.header.forms %}
+                {% do assets.removeCss('plugin://form/assets/form-styles.css') %}
+            {% endif %}
+            {% if page.template not in ['login', 'register', 'forgot', 'reset', 'profile'] %}
+                {% do assets.removeCss('plugin://login/css/login.css') %}
+                {% do assets.removeCss('plugin://login-oauth2/css/login-oauth2.css') %}
+            {% endif %}
+            {% if 'markdown-alert' not in page.content %}
+                {% do assets.removeCss('plugin://github-markdown-alerts/assets/github-markdown-alerts.css') %}
+            {% endif %}
         {% endblock %}
         {% include 'partials/site-icons.html.twig' %}
         {% endblock head %}

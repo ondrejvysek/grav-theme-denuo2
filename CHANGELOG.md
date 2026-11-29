@@ -7,6 +7,9 @@ Versions follow [semantic versioning](https://semver.org): 2.0.x for fixes and s
 
 - The site name is added to a page title only while the whole title fits search results
   (60 characters); Google shows the site name separately.
+- Faster articles: plugin stylesheets (forms, login, GitHub alerts) load only on pages that use
+  them; hero images get 480 and 720 px sizes for phones, and hero and card images are WebP at
+  quality 75 (about a third smaller).
 
 ## 2.0.0 – 2026-11-27
 
