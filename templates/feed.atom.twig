@@ -19,7 +19,10 @@
     </author>
     <id>{{ page.url(true) }}</id>
     {% for item in collection %}
-    {% set banner = item.media.images|first %}
+    {# The card image at 3:2, at most 1200 px wide, never upscaled. #}
+    {% set source = denuo_card_image(item, 3 / 2) %}
+    {% set banner = source.image|default(null) %}
+    {% set banner_w = min(1200, source.max_width|default(0)) %}
     <entry>
         <title>{{ item.title|e }}</title>
         {% if item.header.author %}<author><name>{{ item.header.author }}</name></author>{% endif %}
@@ -34,8 +37,8 @@
         {% endfor %}
         <content type="html">
             <![CDATA[
-            {% if banner %}
-            {{ banner.cropZoom(1200,800).html|raw }}
+            {% if banner and banner_w >= 200 %}
+            {{ ('<img src="' ~ denuo_crop(item, banner, banner_w, (banner_w * 2 / 3)|round) ~ '" width="' ~ banner_w ~ '" height="' ~ (banner_w * 2 / 3)|round ~ '" alt="">')|absolute_url|raw }}
             {% endif %}
                 {{ article_summary(item, collection.params.length)|e }}
             ]]>

@@ -228,7 +228,7 @@ final class Seo
             $medium = $this->media->cardImage($page, self::SOCIAL[0] / self::SOCIAL[1])['image'] ?? null;
         }
         if ($medium && (int) $medium->get('width') > 0) {
-            return $this->croppedImage($medium, $alt);
+            return $this->croppedImage($page, $medium, $alt);
         }
 
         $design = (array) ($page->header()->design ?? []);
@@ -263,17 +263,17 @@ final class Seo
         return null;
     }
 
-    private function croppedImage(object $medium, string $alt): array
+    private function croppedImage(PageInterface $page, object $medium, string $alt): array
     {
         $width = (int) $medium->get('width');
         $height = (int) $medium->get('height');
-        $crop = function (float $ratio, int $max, string $format) use ($medium, $width, $height): ?array {
+        $crop = function (float $ratio, int $max, string $format) use ($page, $medium, $width, $height): ?array {
             $w = (int) min($max, $width, floor($height * $ratio));
             $h = (int) round($w / $ratio);
             if ($w < 200 || $h < 100) {
                 return null;
             }
-            $url = $medium->cropZoom($w, $h)->format($format)->quality(85)->url();
+            $url = $this->media->crop($page, $medium, $w, $h, 'social', $format);
             return ['url' => $this->grav['uri']->base() . $url, 'width' => $w, 'height' => $h,
                 'type' => $format === 'jpg' ? 'image/jpeg' : 'image/webp'];
         };

@@ -184,6 +184,27 @@ form:
               help: 'Used for article cards and social previews when neither the article nor its category has an image.'
               placeholder: /user/images/fallback.webp
               size: long
+            images.quality.web:
+              type: number
+              label: Image quality
+              help: 'WebP quality of article tops, cards and feed images (30–100). Lower is smaller and blurrier; 75 suits photos.'
+              default: 75
+              validate: { type: number, min: 30, max: 100 }
+              size: x-small
+            images.quality.social:
+              type: number
+              label: Social image quality
+              help: 'Quality of social previews and search result images (30–100).'
+              default: 85
+              validate: { type: number, min: 30, max: 100 }
+              size: x-small
+            images.quality.sharp:
+              type: number
+              label: Sharp image quality
+              help: 'Used instead for articles whose image sharpness is set to Sharp, such as screenshots with text (30–100).'
+              default: 90
+              validate: { type: number, min: 30, max: 100 }
+              size: x-small
             brand.font_heading:
               type: select
               label: Heading font

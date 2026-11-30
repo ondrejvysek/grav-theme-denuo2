@@ -86,6 +86,7 @@ class Denuo2 extends Theme
             'denuo_brand' => [$this->media(), 'brand'],
             'denuo_local_image' => [$this->media(), 'localImage'],
             'denuo_card_image' => [$this->media(), 'cardImage'],
+            'denuo_crop' => [$this->media(), 'crop'],
             'denuo_avatar' => [$this->media(), 'avatar'],
             'denuo_reading_time' => [$this->articles(), 'readingTime'],
             'denuo_chips' => [$this->articles(), 'chips'],

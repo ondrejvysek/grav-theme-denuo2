@@ -10,6 +10,16 @@ Versions follow [semantic versioning](https://semver.org): 2.0.x for fixes and s
 - Faster articles: plugin stylesheets (forms, login, GitHub alerts) load only on pages that use
   them; hero images get 480 and 720 px sizes for phones, and hero and card images are WebP at
   quality 75 (about a third smaller).
+- Crop focus for article images (`seo.image_focus`, `seo.hero_focus`): centre, top, bottom,
+  left, right, corners or percentages. The hero, cards, feeds, social and search images all crop
+  around it instead of always the centre.
+- Image quality is a theme setting (Brand: web 75, social 85, sharp 90); an article can ask
+  for the sharp quality for screenshots with text (`seo.image_quality: sharp`). Feeds use the
+  article's main image at web quality.
+- The article form drops the misleading Card image and Hero image fields; existing
+  `preview_image_file` and `hero_image_file_lg` values still work. Main image help now asks
+  for 2000×1125.
+- `bin/image-check.php` lists articles with a small main image, none set, or no image at all.
 
 ## 2.0.0 – 2026-11-27
 

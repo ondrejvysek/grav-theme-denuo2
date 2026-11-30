@@ -62,28 +62,57 @@ form:
             article_images:
               type: section
               title: Images
-              text: 'Cards and the article hero use whichever of these images gives the largest crop (16:9 for cards, 16:7 for the hero), so a large original works best.'
+              text: 'One large image serves the whole article: the top of the article (16:7), cards (16:9), social previews (1200×630) and search results are all cropped from it.'
               underline: true
             header.seo.image:
               type: filepicker
               label: Main image
               preview_images: true
-              help: 'At least 1600×900. Also cropped for social cards (1200×630) and search results. Empty: the largest suitable image in the page folder.'
+              help: 'Ideal 2000×1125 (16:9); at least 1500 px wide. Keep the subject in the middle band, because the top of the article crops to 16:7. Empty: the largest suitable image in the page folder.'
             header.seo.image_alt:
               type: text
               label: Main image description
               help: 'What the image shows, for social cards and image search. Empty: the article title.'
               size: long
-            header.preview_image_file:
-              type: filepicker
-              label: Card image
-              preview_images: true
-              help: 'Optional separate image for article cards.'
-            header.hero_image_file_lg:
-              type: filepicker
-              label: Hero image
-              preview_images: true
-              help: 'Optional separate image for the top of the article.'
+            header.seo.image_focus:
+              type: select
+              label: Crop focus
+              default: ''
+              help: 'The part of the main image every crop keeps in frame. Front matter also accepts percentages, such as "30% 40%".'
+              options:
+                '': 'Centre'
+                top: 'Top'
+                bottom: 'Bottom'
+                left: 'Left'
+                right: 'Right'
+                'top left': 'Top left'
+                'top right': 'Top right'
+                'bottom left': 'Bottom left'
+                'bottom right': 'Bottom right'
+            header.seo.hero_focus:
+              type: select
+              label: Article top focus
+              default: ''
+              help: 'Only for the narrow 16:7 crop at the top of the article. Empty: the crop focus.'
+              options:
+                '': 'Same as crop focus'
+                center: 'Centre'
+                top: 'Top'
+                bottom: 'Bottom'
+                left: 'Left'
+                right: 'Right'
+                'top left': 'Top left'
+                'top right': 'Top right'
+                'bottom left': 'Bottom left'
+                'bottom right': 'Bottom right'
+            header.seo.image_quality:
+              type: select
+              label: Image sharpness
+              default: ''
+              help: 'Sharp uses a higher quality for screenshots with small text, at the cost of larger files.'
+              options:
+                '': 'Standard (theme setting)'
+                sharp: 'Sharp, for screenshots with text'
 
             article_seo:
               type: section

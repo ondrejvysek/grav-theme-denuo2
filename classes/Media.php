@@ -71,6 +71,8 @@ final class Media
      * Best source for a 16:9 card thumbnail among the article's designated images.
      * Many articles set preview_image_file to a 600x150 banner while aura.image is the
      * 1500px original, so pick the candidate with the tallest crop instead of the first.
+     * preview_image_file, hero_image_file_lg and header_image_file are legacy front matter,
+     * no longer offered in the article form; they are still read so old articles need no edit.
      *
      * @param float $ratio crop ratio, 16/9 for cards, 16/7 for the article hero
      * @return array{image: mixed, max_width: int}|null max_width is the widest crop without upscaling
@@ -116,6 +118,82 @@ final class Media
         }
 
         return ['image' => $best, 'max_width' => $bestWidth];
+    }
+
+    /**
+     * URL of a crop of the article image at exactly $width × $height. The largest box of that
+     * ratio is placed around the article's crop focus (seo.image_focus, or seo.hero_focus for the
+     * hero), cut out and scaled down. Callers keep $width within cardImage()'s max_width, so
+     * nothing is upscaled.
+     *
+     * @param string $kind 'card' (cards, feeds), 'hero' (article top) or 'social' (social and schema)
+     * @param string $format 'webp' or 'jpg'
+     */
+    public function crop(PageInterface $page, object $medium, int $width, int $height, string $kind = 'card', string $format = 'webp'): string
+    {
+        $sourceWidth = (int) $medium->get('width');
+        $sourceHeight = (int) $medium->get('height');
+        $quality = $this->quality($page, $kind === 'social' ? 'social' : 'web');
+        if ($sourceWidth < 1 || $sourceHeight < 1 || $width < 1 || $height < 1) {
+            return (string) $medium->cropZoom($width, $height)->format($format)->quality($quality)->url();
+        }
+
+        $ratio = $width / $height;
+        $boxWidth = (int) min($sourceWidth, floor($sourceHeight * $ratio));
+        $boxHeight = (int) min($sourceHeight, round($boxWidth / $ratio));
+        [$fx, $fy] = $this->focus($page, $kind);
+        $x = (int) round(max(0, min($sourceWidth - $boxWidth, $fx * $sourceWidth - $boxWidth / 2)));
+        $y = (int) round(max(0, min($sourceHeight - $boxHeight, $fy * $sourceHeight - $boxHeight / 2)));
+
+        return (string) $medium->crop($x, $y, $boxWidth, $boxHeight)->forceResize($width, $height)
+            ->format($format)->quality($quality)->url();
+    }
+
+    /**
+     * Crop focus as fractions [x, y] of the image size, from seo.hero_focus (hero only) or
+     * seo.image_focus: centre (default), top, bottom, left, right, combinations such as
+     * "top left", or two percentages such as "30% 40%".
+     *
+     * @return array{0: float, 1: float}
+     */
+    public function focus(PageInterface $page, string $kind = 'card'): array
+    {
+        $seo = (array) ($page->header()->seo ?? []);
+        $value = $kind === 'hero' ? trim((string) ($seo['hero_focus'] ?? '')) : '';
+        $value = mb_strtolower($value ?: trim((string) ($seo['image_focus'] ?? '')));
+
+        if (preg_match('/^(\d{1,3}(?:\.\d+)?)%?[\s,]+(\d{1,3}(?:\.\d+)?)%?$/', $value, $m)) {
+            return [min(100.0, (float) $m[1]) / 100, min(100.0, (float) $m[2]) / 100];
+        }
+        $x = 0.5;
+        $y = 0.5;
+        foreach (preg_split('/[\s,-]+/', $value) ?: [] as $word) {
+            match ($word) {
+                'left' => $x = 0.0,
+                'right' => $x = 1.0,
+                'top' => $y = 0.0,
+                'bottom' => $y = 1.0,
+                default => null,
+            };
+        }
+        return [$x, $y];
+    }
+
+    /**
+     * Image quality from the theme settings: images.quality.web for heroes and cards,
+     * images.quality.social for social and schema images. An article marked "sharp"
+     * (seo.image_quality, for screenshots with text) gets at least images.quality.sharp.
+     */
+    public function quality(PageInterface $page, string $use = 'web'): int
+    {
+        $config = $this->grav['config'];
+        $defaults = ['web' => 75, 'social' => 85, 'sharp' => 90];
+        $read = static fn (string $key): int => max(30, min(100, (int) ($config->get("themes.denuo2.images.quality.$key") ?: $defaults[$key])));
+        $quality = $read($use === 'social' ? 'social' : 'web');
+        if (($page->header()->seo['image_quality'] ?? '') === 'sharp') {
+            $quality = max($quality, $read('sharp'));
+        }
+        return $quality;
     }
 
     /** Square WebP avatar resized from an image under /user/images (author photos are often large PNGs). */

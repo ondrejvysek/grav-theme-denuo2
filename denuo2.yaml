@@ -36,6 +36,11 @@ brand:
   fallback_image: ''
   font_heading: manrope
   font_body: open-sans
+images:
+  quality:
+    web: 75
+    social: 85
+    sharp: 90
 copy_startyear: ''
 copy_company: ''
 category_title_pattern: ''

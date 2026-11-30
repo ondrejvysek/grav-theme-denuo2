@@ -137,7 +137,7 @@ Admin → Themes → Denuo2:
 | Tab | Settings |
 |---|---|
 | Appearance | Colour mode (light, sunset, dark, auto), the colour mode switcher, and seven base colours for each mode: background gradient start, middle and end, surface, text, primary, accent. Every other colour (headings, muted text, borders, tags, links, shadows, focus ring, scrollbars, text selection) is derived from these with CSS `color-mix()`. Saving warns when text, surface or button colours fall below 4.5:1 contrast. |
-| Brand | Site name (shown in the header and footer; empty: the site title), logo (square, SVG recommended; empty: the name alone), touch icon (180×180 PNG), publisher logo for structured data (512×512 PNG), fallback image for articles without images, heading and body font (Manrope, Open Sans or the system font; only the chosen fonts load). The theme ships no logo of its own; empty icon fields are simply left out. |
+| Brand | Site name (shown in the header and footer; empty: the site title), logo (square, SVG recommended; empty: the name alone), touch icon (180×180 PNG), publisher logo for structured data (512×512 PNG), fallback image for articles without images, heading and body font (Manrope, Open Sans or the system font; only the chosen fonts load), image quality (WebP 75 for article tops, cards and feeds; 85 for social and search images; 90 for articles marked *sharp*). The theme ships no logo of its own; empty icon fields are simply left out. |
 | SEO | Site name for search and social, publisher (organization or person) and its name, profile links, X account, large image previews. |
 | Authors | Author profiles for the byline and the author card: name (as in the article's `author`), title, byline badge, photo, short bio; profile page, other profiles and X account for structured data. |
 | Site | Copyright start year and owner, search-engine title pattern for categories (`{title}: guides and news`), tags that are never promoted. |
@@ -160,7 +160,9 @@ Article (`blog_item`), all optional:
 
 | Field | Effect |
 |---|---|
-| `seo.image`, `preview_image_file`, `hero_image_file_lg` | Candidate images. Cards (16:9) and the hero (16:7) use whichever gives the largest crop, never upscaled. |
+| `seo.image` | Main image (ideal 2000×1125). The hero (16:7), cards (16:9), feeds, social and search images are cropped from it, never upscaled. Older `preview_image_file` and `hero_image_file_lg` values still count as candidates; the one with the largest crop wins. |
+| `seo.image_focus`, `seo.hero_focus` | What every crop keeps in frame: `top`, `bottom`, `left`, `right`, combinations such as `top left`, or percentages such as `30% 40%`. Default: centre. `hero_focus` applies to the hero only. |
+| `seo.image_quality: sharp` | Higher image quality for screenshots with small text (theme setting *Sharp image quality*). |
 | `readingtime` | Minutes; otherwise estimated at about 170 words a minute. |
 | `tldr` | List of key points shown in a card above the text. |
 | `verified` | Date the facts were last checked, shown in the byline. |
@@ -178,6 +180,7 @@ seo:
   description: ''   # 120–160 characters. Default: the opening of the article (categories: intro)
   image: hero.jpg   # file in the page folder. Default: the largest suitable image there
   image_alt: ''     # default: the title
+  image_focus: ''   # crop focus: top, bottom, left, right, 'top left', '30% 40%'; default: centre
   robots: ''        # 'noindex' or 'noindex, nofollow'; default: indexed
   canonical: ''     # full URL of the original, for republished articles
 ```
@@ -405,12 +408,21 @@ php user/themes/denuo2/bin/smoke.php https://example.com --path=/blog/some-artic
 `PASS`/`WARN` lines are informational (a warning is usually content: an empty category, a second
 `<h1>` in an article); any `FAIL` makes it exit with code 1.
 
+`bin/image-check.php` reads the article files (run it from the Grav root) and counts articles
+whose main image is narrower than 1500 px, that set no main image (cards then use the first
+image in the folder), or that have no image at all. `--list` prints the paths; it only reports.
+
+```
+php user/themes/denuo2/bin/image-check.php --list
+php user/themes/denuo2/bin/image-check.php --min-width=1200
+```
+
 ## Files
 
 ```
 denuo2/
   denuo2.php           theme class: events and Twig functions
-  classes/             Colors (tokens, contrast check), Media (brand, images), Seo (metadata),
+  classes/             Colors (tokens, contrast check), Media (brand, image choice, focus crops, quality), Seo (metadata),
                        Articles (reading time, chips, related, TOC), Outline (anchors, table
                        wrappers, image sizes), Authors, Dates, Typography, Site (links, dates,
                        translations, consent texts), Fallbacks (without d2-components)
@@ -419,6 +431,7 @@ denuo2/
   blueprints.yaml      Admin settings
   blueprints/          page blueprints (Category, Article)
   bin/smoke.php        smoke test for a running site
+  bin/image-check.php  report of articles with small or missing main images
   css/denuo2.css       all styles, in numbered sections (see the outline at the top)
   js/site.js           reading progress, mobile menu dialog, submenus
   js/mode.js           colour mode switcher (only loaded when enabled)
