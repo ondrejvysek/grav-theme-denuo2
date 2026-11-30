@@ -38,6 +38,15 @@ form:
                 sunset: Sunset
                 dark: Dark
                 auto: Follow the visitor's system
+            header_width:
+              type: select
+              label: Header width
+              help: 'Aligned: the logo and the buttons line up with the edges of the content (1200 px). Wide: on screens wider than about 1300 px they move out towards the sides, up to 1600 px apart, leaving more room around the menu. Phones and tablets look the same either way.'
+              size: small
+              default: content
+              options:
+                content: 'Aligned with content'
+                wide: 'Wide'
             mode_switcher:
               type: toggle
               label: Show colour mode switcher

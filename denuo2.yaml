@@ -3,6 +3,7 @@
 enabled: true
 color_mode: light
 mode_switcher: false
+header_width: content
 colors:
   light:
     bg_start: '#E3EAFF'

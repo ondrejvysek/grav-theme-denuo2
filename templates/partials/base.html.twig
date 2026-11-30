@@ -44,7 +44,7 @@
             <script type="application/json" id="d2-privacy">{{ {ga4: privacy.ga4, banner: privacy.banner}|json_encode(constant('JSON_HEX_TAG'))|raw }}</script>
         {% endif %}
         {% block assets %}
-            {% do assets.addCss('theme://css/denuo2.css?v=2.8.0', {priority: 100}) %}
+            {% do assets.addCss('theme://css/denuo2.css?v=2.8.1', {priority: 100}) %}
             {% do assets.addJs('theme://js/site.js?v=2.1.1', {priority: 50, group: 'bottom', loading: 'defer'}) %}
             {% if tokens.switcher %}
                 {% do assets.addJs('theme://js/mode.js?v=2.3.0', {priority: 48, group: 'bottom', loading: 'defer'}) %}

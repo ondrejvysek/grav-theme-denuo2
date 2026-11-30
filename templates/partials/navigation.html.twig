@@ -48,7 +48,7 @@
 {# Language pill: only with the langswitcher plugin enabled and more than one site language. #}
 {% set show_languages = config.plugins.langswitcher.enabled|default(false) and langswitcher is defined and langswitcher.languages|length > 1 %}
 
-<header class="d2-header" id="home">
+<header class="d2-header{{ theme_var('header_width') == 'wide' ? ' d2-header--wide' }}" id="home">
     <nav class="d2-wrap d2-nav" aria-label="{{ 'THEME_DENUO2.NAV.MAIN'|t }}">
         {% set brand = denuo_brand() %}
         <a class="d2-brand" href="{{ url('/') }}" aria-label="{{ 'THEME_DENUO2.NAV.HOME'|t(brand.name) }}">

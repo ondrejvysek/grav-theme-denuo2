@@ -20,6 +20,8 @@ Versions follow [semantic versioning](https://semver.org): 2.0.x for fixes and s
   `preview_image_file` and `hero_image_file_lg` values still work. Main image help now asks
   for 2000×1125.
 - `bin/image-check.php` lists articles with a small main image, none set, or no image at all.
+- Header width setting (Appearance): aligned with the content (default) or wide, which moves the
+  logo and buttons out towards the sides on large screens, at most 1600 px apart.
 
 ## 2.0.0 – 2026-11-27
 

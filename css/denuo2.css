@@ -133,6 +133,7 @@
     --radius-box: 14px;
     --radius-thumb: 8px;
     --wrap: 1200px;
+    --header-wrap: 1600px;
     --gutter: clamp(16px, 4vw, 48px);
     --header-height: 84px;
 }
@@ -917,6 +918,10 @@ img { max-width: 100%; height: auto; }
     -webkit-backdrop-filter: blur(14px) saturate(140%);
     backdrop-filter: blur(14px) saturate(140%);
 }
+
+/* Wide header (theme setting header_width: wide): logo and buttons move out towards the sides
+   on large screens, capped so they stay within reach of the content on ultrawide monitors. */
+.d2-header--wide .d2-nav { max-width: calc(var(--header-wrap) + 2 * var(--gutter)); }
 
 .d2-nav {
     display: grid;
