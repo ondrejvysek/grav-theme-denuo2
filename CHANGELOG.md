@@ -22,6 +22,10 @@ Versions follow [semantic versioning](https://semver.org): 2.0.x for fixes and s
 - `bin/image-check.php` lists articles with a small main image, none set, or no image at all.
 - Header width setting (Appearance): aligned with the content (default) or wide, which moves the
   logo and buttons out towards the sides on large screens, at most 1600 px apart.
+- Colour mode *Time of day*: light by day, sunset around sunset, dark at night, from sunrise and
+  sunset worked out in the visitor's browser (site latitude setting, no location permission).
+  A system dark preference and the visitor's switcher choice win; the switcher label says when
+  the mode is automatic. One head script now handles both the saved choice and the time of day.
 
 ## 2.0.0 – 2026-11-27
 

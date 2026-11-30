@@ -2,6 +2,8 @@
 # user/config/themes/denuo2.yaml, which Grav merges over this file and Admin writes to.
 enabled: true
 color_mode: light
+# Time of day mode only: latitude for sunrise and sunset (degrees north).
+time_latitude: 50
 mode_switcher: false
 header_width: content
 colors:

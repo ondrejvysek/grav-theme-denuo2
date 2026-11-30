@@ -31,8 +31,11 @@ final class Colors
         ],
     ];
 
-    /** Modes an admin can preset; 'auto' follows the visitor's system (light or dark). */
-    public const MODES = ['light', 'dark', 'sunset', 'auto'];
+    /**
+     * Modes an admin can preset; 'auto' follows the visitor's system (light or dark), 'time' the
+     * time of day in the visitor's browser (templates/partials/mode-init.js.twig).
+     */
+    public const MODES = ['light', 'dark', 'sunset', 'auto', 'time'];
 
     /** Modes a visitor can pick with the switcher, in switcher order. */
     public const SWITCHER_MODES = ['light', 'sunset', 'dark'];
@@ -50,7 +53,10 @@ final class Colors
      * Colour mode and the CSS custom properties built from the admin's base colours.
      * With the switcher enabled, a valid visitor choice from the cookie wins over the preset.
      *
-     * @return array{mode: string, preset: string, switcher: bool, css: string, theme_color: array<string, string>}
+     * 'time' is rendered as 'auto' (the system setting without JavaScript); the head script then
+     * picks light, sunset or dark from the time of day.
+     *
+     * @return array{mode: string, preset: string, switcher: bool, time: array{lat: float}|null, css: string, theme_color: array<string, string>}
      */
     public function tokens(): array
     {
@@ -59,7 +65,12 @@ final class Colors
             $preset = 'light';
         }
         $switcher = (bool) $this->config->get('themes.denuo2.mode_switcher', false);
-        $mode = $preset;
+        $mode = $preset === 'time' ? 'auto' : $preset;
+        $time = null;
+        if ($preset === 'time') {
+            $lat = (float) $this->config->get('themes.denuo2.time_latitude', 50);
+            $time = ['lat' => $lat >= -66 && $lat <= 66 ? round($lat, 2) : 50.0];
+        }
         if ($switcher) {
             $chosen = $_COOKIE[self::MODE_COOKIE] ?? null;
             if (is_string($chosen) && in_array($chosen, self::SWITCHER_MODES, true)) {
@@ -81,6 +92,7 @@ final class Colors
             'mode' => $mode,
             'preset' => $preset,
             'switcher' => $switcher,
+            'time' => $time,
             'css' => $css,
             'theme_color' => ['light' => $light['bg_start'], 'dark' => $dark['bg_start'], 'sunset' => $sunset['bg_start']],
         ];

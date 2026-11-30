@@ -30,7 +30,7 @@ form:
             color_mode:
               type: select
               label: Colour mode
-              help: 'The mode every visitor sees, or the starting mode when the switcher is shown. Auto follows the visitor''s operating system (light or dark).'
+              help: 'The mode every visitor sees, or the starting mode when the switcher is shown. Auto follows the visitor''s operating system (light or dark). Time of day: light during the day, sunset from an hour before to an hour after sunset, dark at night, by the visitor''s own clock; visitors whose system prefers dark get dark instead of light. A mode picked with the switcher always wins.'
               size: small
               default: light
               options:
@@ -38,6 +38,17 @@ form:
                 sunset: Sunset
                 dark: Dark
                 auto: Follow the visitor's system
+                time: Time of day
+            time_latitude:
+              type: number
+              label: Latitude for time of day
+              help: 'Sunrise and sunset are worked out for this latitude (degrees north; negative for the south). 50 suits Czechia, Germany and Poland. Only used by the Time of day mode.'
+              default: 50
+              size: x-small
+              validate:
+                type: number
+                min: -66
+                max: 66
             header_width:
               type: select
               label: Header width

@@ -1,0 +1,76 @@
+{#
+    Colour mode before paint, inlined at the top of <head> (base.html.twig). Reads its settings
+    from <html data-mode-config>: {cookie: switcher on, time: {lat} for the Time of day mode,
+    colors: theme-color per mode}. Order: the visitor's switcher choice (denuo_mode cookie), then
+    the time of day, else the server's mode stays. Time of day: dark at night, sunset from an hour
+    before to an hour after sunset, light (dark when the system prefers dark) during the day.
+    Sunrise and sunset come from the date, the site latitude and the longitude of the visitor's
+    standard time zone, so no location permission is needed. The mode is decided at load and again
+    when the visitor returns to the tab, never while they read.
+#}
+{% verbatim %}
+(() => {
+    const root = document.documentElement;
+    let config;
+    try { config = JSON.parse(root.dataset.modeConfig || '{}'); } catch { return; }
+    const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+    const timeMode = (now, lat, prefersDark) => {
+        const rad = Math.PI / 180;
+        const year = now.getFullYear();
+        const day = (now - new Date(year, 0, 1)) / 864e5;
+        const g = 2 * Math.PI / 365 * day;
+        const eot = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g)
+            - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+        const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g)
+            + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+        // The visitor's standard time zone stands in for their longitude: getTimezoneOffset() is
+        // minutes behind UTC, so -standard / 4 is its meridian (15° east for Central European Time).
+        // Solar noon in local clock minutes = 720 - 4 * longitude - eot + current UTC offset.
+        const standard = Math.max(new Date(year, 0, 1).getTimezoneOffset(), new Date(year, 6, 1).getTimezoneOffset());
+        const noon = 720 + standard - eot - now.getTimezoneOffset();
+        const cosH = (Math.cos(90.833 * rad) - Math.sin(lat * rad) * Math.sin(decl)) / (Math.cos(lat * rad) * Math.cos(decl));
+        const daytime = prefersDark ? 'dark' : 'light';
+        if (cosH >= 1) return 'dark';           // polar night
+        if (cosH <= -1) return daytime;         // midnight sun
+        const half = Math.acos(cosH) / rad * 4;
+        const minutes = now.getHours() * 60 + now.getMinutes();
+        const sunset = noon + half;
+        if (minutes >= sunset - 60 && minutes < sunset + 60) return 'sunset';
+        if (minutes >= noon - half && minutes < sunset - 60) return daytime;
+        return 'dark';
+    };
+
+    const setThemeColor = mode => {
+        const color = config.colors && config.colors[mode];
+        if (!color) return;
+        document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.remove());
+        const meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        meta.content = color;
+        document.head.append(meta);
+    };
+
+    const apply = () => {
+        const chosen = config.cookie && document.cookie.match(/(?:^|; )denuo_mode=(light|sunset|dark)(?:;|$)/);
+        if (chosen) {
+            root.dataset.theme = chosen[1];
+            delete root.dataset.modeSource;
+            return;
+        }
+        if (!config.time) return;
+        const mode = timeMode(new Date(), Number(config.time.lat) || 50, systemDark.matches);
+        const changed = root.dataset.theme !== mode;
+        root.dataset.theme = mode;
+        root.dataset.modeSource = 'time';
+        setThemeColor(mode);
+        if (changed) document.dispatchEvent(new CustomEvent('d2:modechange', {detail: {mode}}));
+    };
+
+    apply();
+    if (!config.time) return;
+    const recheck = () => { if (root.dataset.modeSource === 'time') apply(); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recheck(); });
+    systemDark.addEventListener('change', recheck);
+})();
+{% endverbatim %}

@@ -3,12 +3,13 @@
 {% set privacy = denuo_privacy() -%}
 {% set seo = denuo_metadata(page, collection|default(null)) -%}
 <!DOCTYPE html>
-<html lang="{{ grav.language.getActive ?: grav.config.site.default_lang }}" data-theme="{{ tokens.mode }}">
+{% set mode_config = tokens.switcher or tokens.time ? {cookie: tokens.switcher, time: tokens.time, colors: tokens.theme_color} : null %}
+<html lang="{{ grav.language.getActive ?: grav.config.site.default_lang }}" data-theme="{{ tokens.mode }}"{% if mode_config %} data-mode-config="{{ mode_config|json_encode }}"{% endif %}>
     <head>
         <meta charset="utf-8">
-        {% if tokens.switcher %}
-            {# Re-apply the visitor's colour mode before paint, even if a cache served this page. #}
-            <script>(()=>{const m=document.cookie.match(/(?:^|; )denuo_mode=(light|sunset|dark)(?:;|$)/);if(m)document.documentElement.dataset.theme=m[1];})();</script>
+        {% if mode_config %}
+            {# The visitor's colour mode or the time of day, applied before paint even if a cache served this page. #}
+            <script>{% include 'partials/mode-init.js.twig' %}</script>
         {% endif %}
         {% if simplesearch_is_search_page %}
             <title>{{ 'THEME_DENUO2.SEARCH.TITLE'|t }}{% if query %}: {{ query }}{% endif %} | {{ seo.site_name }}</title>
@@ -24,7 +25,9 @@
         {% for font_url in fonts.preload %}
             <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="{{ font_url }}">
         {% endfor %}
-        {% if tokens.mode == 'auto' %}
+        {% if tokens.time %}
+            {# Set by the head script once it knows the time of day. #}
+        {% elseif tokens.mode == 'auto' %}
             <meta name="theme-color" media="(prefers-color-scheme: light)" content="{{ tokens.theme_color.light }}">
             <meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ tokens.theme_color.dark }}">
         {% else %}
@@ -47,7 +50,7 @@
             {% do assets.addCss('theme://css/denuo2.css?v=2.8.1', {priority: 100}) %}
             {% do assets.addJs('theme://js/site.js?v=2.1.1', {priority: 50, group: 'bottom', loading: 'defer'}) %}
             {% if tokens.switcher %}
-                {% do assets.addJs('theme://js/mode.js?v=2.3.0', {priority: 48, group: 'bottom', loading: 'defer'}) %}
+                {% do assets.addJs('theme://js/mode.js?v=2.4.0', {priority: 48, group: 'bottom', loading: 'defer'}) %}
             {% endif %}
             {% if privacy.ga4 %}
                 {% do assets.addJs('theme://js/consent.js?v=2.3.1', {priority: 45, group: 'bottom', loading: 'defer'}) %}
@@ -88,6 +91,7 @@
         <script type="application/json" id="d2-i18n">{{ {
             modes: {light: 'THEME_DENUO2.MODE.LIGHT'|t, sunset: 'THEME_DENUO2.MODE.SUNSET'|t, dark: 'THEME_DENUO2.MODE.DARK'|t},
             modeCurrent: 'THEME_DENUO2.MODE.CURRENT'|t,
+            modeTime: 'THEME_DENUO2.MODE.TIME_ACTIVE'|t,
             imageAlt: 'THEME_DENUO2.ARTICLE.IMAGE_ALT'|t
         }|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
         {% if config.plugins.simplesearch.enabled %}

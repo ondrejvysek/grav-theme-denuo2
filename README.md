@@ -136,7 +136,7 @@ Admin → Themes → Denuo2:
 
 | Tab | Settings |
 |---|---|
-| Appearance | Colour mode (light, sunset, dark, auto), header width (aligned with the content, or wide: on screens over about 1300 px the logo and buttons move out towards the sides, at most 1600 px apart), the colour mode switcher, and seven base colours for each mode: background gradient start, middle and end, surface, text, primary, accent. Every other colour (headings, muted text, borders, tags, links, shadows, focus ring, scrollbars, text selection) is derived from these with CSS `color-mix()`. Saving warns when text, surface or button colours fall below 4.5:1 contrast. |
+| Appearance | Colour mode (light, sunset, dark, auto, time of day) and the latitude for time of day, header width (aligned with the content, or wide: on screens over about 1300 px the logo and buttons move out towards the sides, at most 1600 px apart), the colour mode switcher, and seven base colours for each mode: background gradient start, middle and end, surface, text, primary, accent. Every other colour (headings, muted text, borders, tags, links, shadows, focus ring, scrollbars, text selection) is derived from these with CSS `color-mix()`. Saving warns when text, surface or button colours fall below 4.5:1 contrast. |
 | Brand | Site name (shown in the header and footer; empty: the site title), logo (square, SVG recommended; empty: the name alone), touch icon (180×180 PNG), publisher logo for structured data (512×512 PNG), fallback image for articles without images, heading and body font (Manrope, Open Sans or the system font; only the chosen fonts load), image quality (WebP 75 for article tops, cards and feeds; 85 for social and search images; 90 for articles marked *sharp*). The theme ships no logo of its own; empty icon fields are simply left out. |
 | SEO | Site name for search and social, publisher (organization or person) and its name, profile links, X account, large image previews. |
 | Authors | Author profiles for the byline and the author card: name (as in the article's `author`), title, byline badge, photo, short bio; profile page, other profiles and X account for structured data. |
@@ -311,11 +311,20 @@ colours under Appearance; every other colour is derived from them.
 
 - **Fixed mode**: set *Colour mode* and leave the switcher off. Everyone sees that mode; *Auto*
   follows the visitor's operating system (light or dark).
+- **Time of day**: *Colour mode* → *Time of day*. By the visitor's own clock: light during the
+  day, sunset from an hour before to an hour after sunset, dark at night. Sunrise and sunset are
+  worked out in the browser from the date, *Latitude for time of day* (default 50, central
+  Europe) and the visitor's time zone, without asking for their location. Visitors whose system
+  prefers dark get dark instead of light. The mode is decided when a page loads and again when the
+  visitor returns to the tab, never while they read; the switcher's label says it is automatic.
+  Without JavaScript the page follows the system setting, as *Auto* does. A mode picked with
+  the switcher always wins.
 - **Switcher**: turn on *Show colour mode switcher*. A light / sunset / dark switch appears next
   to the search button (a single cycling button between 992 and 1199 px, or up to 1279 px when
   the language pill is shown; inside the menu on phones). *Colour mode* is then only the starting mode.
 - The visitor's choice is stored in the `denuo_mode` cookie for 12 months. The server renders
-  the chosen mode straight away and a small inline script re-applies it before paint, so pages
+  the chosen mode straight away and a small inline script (`templates/partials/mode-init.js.twig`,
+  which also handles *Time of day*) re-applies it before paint, so pages
   never flash the wrong colours, even behind a page cache. It is a preference the visitor sets
   explicitly, so it needs no consent and is not part of the cookie banner.
 - The switcher is a native radio group: Tab to reach it, arrow keys to change mode, announced as
