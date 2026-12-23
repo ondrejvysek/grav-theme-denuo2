@@ -47,13 +47,16 @@
             <script type="application/json" id="d2-privacy">{{ {ga4: privacy.ga4, banner: privacy.banner}|json_encode(constant('JSON_HEX_TAG'))|raw }}</script>
         {% endif %}
         {% block assets %}
-            {% do assets.addCss('theme://css/denuo2.css?v=2.8.1', {priority: 100}) %}
+            {% do assets.addCss('theme://css/denuo2.css?v=2.8.5', {priority: 100}) %}
             {% do assets.addJs('theme://js/site.js?v=2.1.1', {priority: 50, group: 'bottom', loading: 'defer'}) %}
+            {% if theme_var('code_copy') is not same as(false) and '<pre' in page.content|default('') %}
+                {% do assets.addJs('theme://js/code.js?v=1.0.0', {priority: 49, group: 'bottom', loading: 'defer'}) %}
+            {% endif %}
             {% if tokens.switcher %}
                 {% do assets.addJs('theme://js/mode.js?v=2.4.0', {priority: 48, group: 'bottom', loading: 'defer'}) %}
             {% endif %}
             {% if privacy.ga4 %}
-                {% do assets.addJs('theme://js/consent.js?v=2.3.1', {priority: 45, group: 'bottom', loading: 'defer'}) %}
+                {% do assets.addJs('theme://js/consent.js?v=2.3.2', {priority: 45, group: 'bottom', loading: 'defer'}) %}
             {% endif %}
             {# Site hook: a site adds its own head tags, styles and scripts here (see the README). #}
             {% include 'partials/site-head.html.twig' %}
@@ -92,7 +95,8 @@
             modes: {light: 'THEME_DENUO2.MODE.LIGHT'|t, sunset: 'THEME_DENUO2.MODE.SUNSET'|t, dark: 'THEME_DENUO2.MODE.DARK'|t},
             modeCurrent: 'THEME_DENUO2.MODE.CURRENT'|t,
             modeTime: 'THEME_DENUO2.MODE.TIME_ACTIVE'|t,
-            imageAlt: 'THEME_DENUO2.ARTICLE.IMAGE_ALT'|t
+            imageAlt: 'THEME_DENUO2.ARTICLE.IMAGE_ALT'|t,
+            code: {copy: 'THEME_DENUO2.CODE.COPY'|t, copied: 'THEME_DENUO2.CODE.COPIED'|t, failed: 'THEME_DENUO2.CODE.FAILED'|t, label: 'THEME_DENUO2.CODE.LABEL'|t}
         }|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
         {% if config.plugins.simplesearch.enabled %}
             <dialog id="site-search-dialog" class="d2-search-dialog" aria-labelledby="site-search-title">

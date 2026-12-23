@@ -56,6 +56,11 @@ cs:
     HOME:
       LATEST: 'Nejnovější články'
       EMPTY: 'Zatím tu nejsou žádné články.'
+    CODE:
+      COPY: 'Kopírovat'
+      COPIED: 'Zkopírováno'
+      FAILED: 'Stiskněte Ctrl+C'
+      LABEL: 'Kopírovat kód'
     ARTICLE:
       VERIFIED: 'Ověřeno k'
       UPDATED: 'Aktualizováno'
@@ -147,6 +152,11 @@ en:
     HOME:
       LATEST: 'Latest articles'
       EMPTY: 'There are no articles yet.'
+    CODE:
+      COPY: 'Copy'
+      COPIED: 'Copied'
+      FAILED: 'Press Ctrl+C'
+      LABEL: 'Copy code'
     ARTICLE:
       VERIFIED: 'Facts verified on'
       UPDATED: 'Updated'

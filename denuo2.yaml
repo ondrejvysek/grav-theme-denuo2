@@ -48,6 +48,7 @@ copy_startyear: ''
 copy_company: ''
 category_title_pattern: ''
 category_chip_exclude: []
+code_copy: true
 privacy:
   ga4_id: ''
   consent_enabled: true

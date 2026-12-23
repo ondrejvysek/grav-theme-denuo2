@@ -140,7 +140,7 @@ Admin → Themes → Denuo2:
 | Brand | Site name (shown in the header and footer; empty: the site title), logo (square, SVG recommended; empty: the name alone), touch icon (180×180 PNG), publisher logo for structured data (512×512 PNG), fallback image for articles without images, heading and body font (Manrope, Open Sans or the system font; only the chosen fonts load), image quality (WebP 75 for article tops, cards and feeds; 85 for social and search images; 90 for articles marked *sharp*). The theme ships no logo of its own; empty icon fields are simply left out. |
 | SEO | Site name for search and social, publisher (organization or person) and its name, profile links, X account, large image previews. |
 | Authors | Author profiles for the byline and the author card: name (as in the article's `author`), title, byline badge, photo, short bio; profile page, other profiles and X account for structured data. |
-| Site | Copyright start year and owner, search-engine title pattern for categories (`{title}: guides and news`), tags that are never promoted. |
+| Site | Copyright start year and owner, search-engine title pattern for categories (`{title}: guides and news`), tags that are never promoted, copy button on code blocks. |
 | Privacy & analytics | Google Analytics 4 measurement ID, cookie banner on/off, privacy policy page. Banner texts come from the translations. |
 | Home page | Theme hero on/off (its texts, buttons and image are edited in the home page, **Hero** tab), topic chips, number of latest articles. |
 
@@ -303,6 +303,25 @@ dims to 50%. Small buttons grow to 44px on touch screens. Bootstrap class names 
 plugins or older content (`btn-primary`, `btn-outline-*`, `btn-danger`, `btn-link`, `badge`,
 `alert-*`, `table`) are styled to match.
 
+### Code blocks
+
+Every code block in article text gets a bar above it with the language and a **Copy** button
+(Site → *Copy button on code blocks*, on by default). The language comes from the fence, e.g.
+```` ```powershell ```` shows *PowerShell*; blocks without one show only the button.
+
+- The bar sits outside the block's scroll area, so the button stays in place when long lines
+  scroll sideways; it is a real button with a text label, 44px tall on touch screens, and the
+  result (*Copied*) is announced to screen readers.
+- It copies the code exactly as written, without the trailing newline. If the clipboard is not
+  available it falls back to the browser's older copy command, and if that fails too it selects
+  the code and asks for Ctrl+C.
+- Old Windows Live Writer snippets (`#codeSnippetWrapper`, `div.csharpcode`), which keep every
+  line in its own `<pre>`, get one bar for the whole snippet; their line numbers (`.lnum` spans
+  or plain `1: ` prefixes) and non-breaking spaces are left out of the copied text. Snippets
+  whose lines carry their own light background keep it, with a light bar.
+- `js/code.js` loads only on pages whose content has a `<pre>`; without JavaScript the blocks
+  look as before. The bar is hidden when printing.
+
 ## Colour modes and the switcher
 
 Three modes share the same layout and components: **Light** (pastel), **Sunset** (a warm dusk
@@ -443,6 +462,7 @@ denuo2/
   bin/image-check.php  report of articles with small or missing main images
   css/denuo2.css       all styles, in numbered sections (see the outline at the top)
   js/site.js           reading progress, mobile menu dialog, submenus
+  js/code.js           code block bar: language and copy button
   js/mode.js           colour mode switcher (only loaded when enabled)
   js/article.js        table of contents, image lightbox
   js/consent.js        cookie banner and GA4 loading

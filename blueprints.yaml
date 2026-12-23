@@ -369,6 +369,15 @@ form:
               label: Tags never promoted
               help: 'Articles with these tags are left out of the latest articles on Home and of related articles, and the tags are not offered as automatic category chips or card labels. Category listings still show the articles.'
               value_only: true
+            code_copy:
+              type: toggle
+              label: Copy button on code blocks
+              help: 'Adds a bar with the language and a copy button above every code block in article text. Old Windows Live Writer snippets get one button for the whole snippet, without its line numbers.'
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
 
         privacy:
           type: tab

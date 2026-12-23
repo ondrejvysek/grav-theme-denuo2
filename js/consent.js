@@ -16,6 +16,7 @@
     const MAX_AGE = 365 * 24 * 60 * 60 * 1000;
     const banner = document.getElementById('d2-consent');
     let started = false;
+    let opener = null; // the footer link that reopened the banner, to return focus to it
 
     const readChoice = () => {
         try {
@@ -58,10 +59,11 @@
             }));
     };
 
-    const showBanner = focus => {
+    const showBanner = from => {
         if (!banner) return;
+        opener = from || null;
         banner.hidden = false;
-        if (focus) banner.querySelector('[data-consent]')?.focus();
+        if (opener) banner.querySelector('[data-consent]')?.focus();
     };
 
     const choice = readChoice();
@@ -87,10 +89,14 @@
             // gtag.js cannot be unloaded; a reload leaves the page without it.
             if (started) location.reload();
         }
-        document.querySelector('[data-consent-open]')?.focus();
+        // Back to the footer link only if the banner was opened from it; after the first-visit
+        // banner, focusing the footer would scroll the page to its end.
+        opener?.focus();
+        opener = null;
     });
 
     document.addEventListener('click', event => {
-        if (event.target.closest('[data-consent-open]')) showBanner(true);
+        const link = event.target.closest('[data-consent-open]');
+        if (link) showBanner(link);
     });
 })();

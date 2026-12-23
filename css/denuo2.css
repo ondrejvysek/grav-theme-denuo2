@@ -112,6 +112,10 @@
     --footer-bg: color-mix(in oklab, var(--c-text) 86%, #000);
     --footer-text: #C9CCE4;
     --footer-heading: #FFFFFF;
+    /* Code blocks are always dark with light text; in the dark modes darker than the page. */
+    --code-bg: color-mix(in oklab, var(--c-text) 92%, #000);
+    --code-text: #E6E8FF;
+    --code-border: transparent;
     --callout-bg: #FFF3D6;
     --callout-text: #5A4210;
     --callout-border: #F1D58C;
@@ -145,6 +149,8 @@
     --shadow-raised: 0 12px 36px rgb(0 0 0 / 40%);
     --card-border: var(--border);
     --footer-bg: color-mix(in oklab, var(--c-bg-start) 70%, #000);
+    --code-bg: color-mix(in oklab, var(--c-bg-start) 55%, #000);
+    --code-border: var(--border);
     --callout-bg: color-mix(in oklab, #F5B83D 14%, var(--c-surface));
     --callout-text: #F6D896;
     --callout-border: color-mix(in oklab, #F5B83D 35%, var(--c-surface));
@@ -158,6 +164,8 @@
         --shadow-raised: 0 12px 36px rgb(0 0 0 / 40%);
         --card-border: var(--border);
         --footer-bg: color-mix(in oklab, var(--c-bg-start) 70%, #000);
+        --code-bg: color-mix(in oklab, var(--c-bg-start) 55%, #000);
+        --code-border: var(--border);
         --callout-bg: color-mix(in oklab, #F5B83D 14%, var(--c-surface));
         --callout-text: #F6D896;
         --callout-border: color-mix(in oklab, #F5B83D 35%, var(--c-surface));
@@ -1675,10 +1683,94 @@ a.d2-pagination-pill:hover {
 
 #article-content pre {
     padding: 16px 20px;
+    border: 1px solid var(--code-border);
     border-radius: var(--radius-box);
-    background: color-mix(in oklab, var(--c-text) 92%, #000);
-    color: #E6E8FF;
+    background: var(--code-bg);
+    color: var(--code-text);
     overflow: auto;
+}
+
+/* Code bar (js/code.js): language and a copy button above a code block, outside its scroll area. */
+#article-content .d2-code {
+    margin: 0 0 1rem;
+    border: 1px solid var(--code-border);
+    border-radius: var(--radius-box);
+    background: var(--code-bg);
+    overflow: hidden;
+}
+
+#article-content .d2-code > pre {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+}
+
+.d2-code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 4px 6px 4px 16px;
+    background: color-mix(in oklab, var(--code-bg) 86%, #fff);
+    color: var(--code-text);
+    font: 600 .8125rem/1.2 var(--font);
+}
+
+.d2-code-lang { min-width: 0; opacity: .82; letter-spacing: .02em; }
+
+.d2-code-copy {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.d2-code-copy svg { flex: none; width: 1em; height: 1em; }
+
+.d2-code-copy:hover {
+    border-color: color-mix(in srgb, currentColor 55%, transparent);
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.d2-code-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.d2-code-copy.is-copied { border-color: #4ADE80; color: #4ADE80; }
+
+@media (pointer: coarse) {
+    .d2-code-copy { min-height: 44px; }
+}
+
+/* Old Windows Live Writer snippets: their boxes lose the inline frame and spacing inside the bar's
+   frame. Snippets whose lines carry their own light background keep it, with a matching bar;
+   the rest take the theme's dark code look. */
+#article-content .d2-code--legacy > :is(#codeSnippetWrapper, .csharpcode, pre) {
+    width: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0;
+}
+#article-content .d2-code--legacy:not(.d2-code--light) :is(#codeSnippetWrapper, #codeSnippet, .csharpcode) {
+    padding: 0 !important;
+    background: transparent !important;
+}
+#article-content .d2-code--light { background: #F4F4F4; border-color: #C9CCD6; }
+#article-content .d2-code--light .d2-code-bar { background: #E6E8EF; color: #23263A; }
+#article-content .d2-code--light .d2-code-copy.is-copied { border-color: #1F7A4D; color: #1F7A4D; }
+
+@media print {
+    .d2-code-bar { display: none; }
 }
 
 #article-content blockquote {
@@ -1741,6 +1833,19 @@ a.d2-pagination-pill:hover {
 
 #article-content .d2-lead-benefit { margin: 0 0 16px; font-size: 1.0625rem; }
 .d2-lead > :last-child { margin-bottom: 0; }
+
+/* Buttons written in article text (lead CTA, [button], older Bootstrap buttons) can carry a
+   sentence: they wrap onto balanced lines inside their box instead of running out of it. */
+#article-content :is(.d2-btn, .btn):not(.d2-btn--icon) {
+    max-width: 100%;
+    padding-block: 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    /* A one-line button (up to about 52px tall) is still a full pill; a wrapped one becomes a
+       rounded rectangle instead of a stretched capsule. */
+    border-radius: 26px;
+}
 
 /* The same look for lead blocks written as Bootstrap HTML in older content. */
 .lead-block {

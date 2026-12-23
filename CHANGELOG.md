@@ -5,6 +5,8 @@ Versions follow [semantic versioning](https://semver.org): 2.0.x for fixes and s
 
 ## Unreleased
 
+- The cookie banner no longer scrolls the page to the footer after Povolit/Odmítnout on the
+  first visit; focus returns to the footer link only when the banner was reopened from it.
 - The site name is added to a page title only while the whole title fits search results
   (60 characters); Google shows the site name separately.
 - Faster articles: plugin stylesheets (forms, login, GitHub alerts) load only on pages that use
@@ -22,6 +24,13 @@ Versions follow [semantic versioning](https://semver.org): 2.0.x for fixes and s
 - `bin/image-check.php` lists articles with a small main image, none set, or no image at all.
 - Header width setting (Appearance): aligned with the content (default) or wide, which moves the
   logo and buttons out towards the sides on large screens, at most 1600 px apart.
+- Copy button on code blocks: a bar above every code block in article text with the language
+  (from the code fence) and a Copy button. Old Windows Live Writer snippets get one bar per
+  snippet and are copied without their line numbers. Site setting *Copy button on code blocks*.
+- Code blocks stay dark with light text in the sunset and dark modes, darker than the page
+  and with a border; before, they turned light grey and the code was hard to read.
+- Buttons in article text (lead CTA, `[button]`, older Bootstrap buttons) wrap long labels onto
+  balanced lines instead of overflowing their box.
 - Colour mode *Time of day*: light by day, sunset around sunset, dark at night, from sunrise and
   sunset worked out in the visitor's browser (site latitude setting, no location permission).
   A system dark preference and the visitor's switcher choice win; the switcher label says when
