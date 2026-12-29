@@ -24,6 +24,11 @@ Versions follow [semantic versioning](https://semver.org): 2.0.x for fixes and s
 - `bin/image-check.php` lists articles with a small main image, none set, or no image at all.
 - Header width setting (Appearance): aligned with the content (default) or wide, which moves the
   logo and buttons out towards the sides on large screens, at most 1600 px apart.
+- Page stylesheets: `page_css` in the front matter loads a .css file from the page's own folder, on
+  that page only.
+- Blueprint `asset/file.yaml`: quoted `@media` values, which newer YAML parsers require.
+- Video card style for `[video]` from the d2-components plugin: a link card, or a dashed note when
+  the video is not available.
 - Copy button on code blocks: a bar above every code block in article text with the language
   (from the code fence) and a Copy button. Old Windows Live Writer snippets get one bar per
   snippet and are copied without their line numbers. Site setting *Copy button on code blocks*.

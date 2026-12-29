@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Grav\Theme\Denuo2;
 
 use Grav\Common\Grav;
+use Grav\Common\Page\Interfaces\PageInterface;
 
 /** Site-wide helpers: links from settings, dates, translations and the privacy settings. */
 final class Site
@@ -31,6 +32,30 @@ final class Site
             return $this->grav['uri']->rootUrl() . $value;
         }
         return '';
+    }
+
+    /**
+     * Stylesheets a page brings along: `page_css` in its front matter names one or more .css files
+     * in the page's own folder. Anything else (a path, a web address, a missing file) is ignored.
+     * The address carries a hash of the content, so a changed file is never served from cache.
+     *
+     * @return list<string> site-relative addresses for assets.addCss()
+     */
+    public function pageCss(?PageInterface $page): array
+    {
+        $folder = (string) $page?->path();
+        $root = str_replace('\\', '/', GRAV_ROOT) . '/';
+        $urls = [];
+        foreach ((array) ($page?->header()->page_css ?? []) as $name) {
+            if (!is_string($name) || !preg_match('/^[A-Za-z0-9_][A-Za-z0-9_.-]*\.css$/D', $name = trim($name))) {
+                continue;
+            }
+            $file = str_replace('\\', '/', $folder . '/' . $name);
+            if ($folder !== '' && str_starts_with($file, $root) && is_file($file)) {
+                $urls[] = '/' . substr($file, strlen($root)) . '?v=' . substr((string) md5_file($file), 0, 10);
+            }
+        }
+        return array_values(array_unique($urls));
     }
 
     /** Short date for meta lines in the active language (THEME_DENUO2.DATE_FORMAT, PHP date()). */

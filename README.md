@@ -168,6 +168,7 @@ Article (`blog_item`), all optional:
 | `verified` | Date the facts were last checked, shown in the byline. |
 | `toc: false` | Hides the table of contents; the body centres, as for articles without headings. |
 | `hideonhome: true` | Keeps the article out of the latest articles on Home. |
+| `page_css: table.css` | Loads a stylesheet from the article's own folder on this page only, after the theme's and the site's styles; a list loads several. Only plain `.css` file names count: paths, web addresses and missing files are ignored. The address changes with the file, so edits are never served from cache. Use it instead of a `<style>` block, which Grav shows as text. |
 
 ## SEO
 

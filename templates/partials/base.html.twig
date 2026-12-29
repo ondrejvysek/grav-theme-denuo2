@@ -47,7 +47,7 @@
             <script type="application/json" id="d2-privacy">{{ {ga4: privacy.ga4, banner: privacy.banner}|json_encode(constant('JSON_HEX_TAG'))|raw }}</script>
         {% endif %}
         {% block assets %}
-            {% do assets.addCss('theme://css/denuo2.css?v=2.8.5', {priority: 100}) %}
+            {% do assets.addCss('theme://css/denuo2.css?v=2.8.6', {priority: 100}) %}
             {% do assets.addJs('theme://js/site.js?v=2.1.1', {priority: 50, group: 'bottom', loading: 'defer'}) %}
             {% if theme_var('code_copy') is not same as(false) and '<pre' in page.content|default('') %}
                 {% do assets.addJs('theme://js/code.js?v=1.0.0', {priority: 49, group: 'bottom', loading: 'defer'}) %}
@@ -60,6 +60,10 @@
             {% endif %}
             {# Site hook: a site adds its own head tags, styles and scripts here (see the README). #}
             {% include 'partials/site-head.html.twig' %}
+            {# The page's own stylesheets (front matter page_css), after the theme's and the site's. #}
+            {% for file in denuo_page_css(page) %}
+                {% do assets.addCss(file, {priority: 5}) %}
+            {% endfor %}
             {# Plugin stylesheets block rendering, so they load only on pages that use them. #}
             {% if not page.header.form and not page.header.forms %}
                 {% do assets.removeCss('plugin://form/assets/form-styles.css') %}

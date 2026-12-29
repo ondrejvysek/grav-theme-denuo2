@@ -96,6 +96,7 @@ class Denuo2 extends Theme
             'denuo_toc' => [$this->articles(), 'toc'],
             'denuo_link' => [$this->site(), 'link'],
             'denuo_date' => [$this->site(), 'date'],
+            'denuo_page_css' => [$this->site(), 'pageCss'],
             'denuo_privacy' => [$this->site(), 'privacy'],
             'denuo_author' => [$this->authors(), 'author'],
             'denuo_dates' => [$this->dates(), 'forPage'],

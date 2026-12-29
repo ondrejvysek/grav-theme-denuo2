@@ -131,3 +131,14 @@ form:
               label: Canonical URL
               help: 'Only for an article first published elsewhere: the full URL of the original. Empty: this page.'
               size: long
+
+            article_style:
+              type: section
+              title: Styling
+              underline: true
+            header.page_css:
+              type: text
+              label: Page CSS file
+              help: 'Name of a .css file in this article''s folder, for example table.css. It loads on this page only, after the theme''s styles.'
+              placeholder: table.css
+              size: medium
